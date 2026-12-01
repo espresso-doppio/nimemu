@@ -318,9 +318,10 @@ if "start" not in st.session_state:
 
 else:
     # ---- Win Screen ----
+
     if st.session_state.game_over:
         duration = st.session_state.finished_at - st.session_state.started_at
-        st.title("クリア！", text_alignment="center")
+        st.title("Vitória!", text_alignment="center")
         a, b, c = st.columns(3)
         efficiency = duration / st.session_state.size
         a.metric("Tempo", f"{duration:.2f}s")
@@ -354,7 +355,12 @@ else:
             st.rerun()
 
     # ---- Status Bar ----
-    @st.fragment(run_every=1.0)
+    if st.session_state.get("game_over", False) or st.session_state.get("started_at") is None: # Trying to prevent a bug 
+        timer_interval = None  
+    else:
+        timer_interval = 1.0   
+
+    @st.fragment(run_every=timer_interval)
     def timer():
         if st.session_state.started_at is None:
             st.metric("Tempo", "—")
